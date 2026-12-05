@@ -30,15 +30,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.ternakku.ui.component.HewanCard
+import com.example.ternakku.ui.component.HewanFilterBar
 import com.example.ternakku.ui.component.MessageView
+import com.example.ternakku.ui.viewmodel.HewanFilter
 import com.example.ternakku.ui.viewmodel.HewanListUiState
 import com.example.ternakku.ui.viewmodel.HewanListViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HewanListScreen(viewModel: HewanListViewModel, onLogout: () -> Unit) {
     val uiState by viewModel.uiState.collectAsState()
+    // Main.immediate: isi search bar diperbarui seketika sehingga kursor tidak melompat.
+    val filter by viewModel.filter.collectAsState(Dispatchers.Main.immediate)
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
@@ -87,7 +92,16 @@ fun HewanListScreen(viewModel: HewanListViewModel, onLogout: () -> Unit) {
                     modifier = Modifier.padding(innerPadding)
                 )
 
-            is HewanListUiState.Success -> HewanListContent(state, viewModel::load, modifier)
+            is HewanListUiState.Success ->
+                HewanListContent(
+                    state = state,
+                    filter = filter,
+                    onQueryChange = viewModel::onQueryChange,
+                    onStatusChange = viewModel::onStatusChange,
+                    onResetFilter = viewModel::resetFilter,
+                    onRefresh = viewModel::load,
+                    modifier = modifier
+                )
         }
     }
 }
@@ -95,6 +109,10 @@ fun HewanListScreen(viewModel: HewanListViewModel, onLogout: () -> Unit) {
 @Composable
 private fun HewanListContent(
     state: HewanListUiState.Success,
+    filter: HewanFilter,
+    onQueryChange: (String) -> Unit,
+    onStatusChange: (String?) -> Unit,
+    onResetFilter: () -> Unit,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -116,13 +134,24 @@ private fun HewanListContent(
                 buttonText = "Muat Ulang",
                 onClick = onRefresh
             )
+            return@Column
+        }
+
+        HewanFilterBar(filter, onQueryChange, onStatusChange)
+
+        if (state.filteredHewan.isEmpty()) {
+            MessageView(
+                message = "Tidak ada hewan yang cocok dengan pencarian.",
+                buttonText = "Reset Filter",
+                onClick = onResetFilter
+            )
         } else {
             LazyColumn(
                 // Jarak bawah agar kartu terakhir tidak tertutup FAB.
                 contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(state.hewan, key = { it.id }) { HewanCard(it) }
+                items(state.filteredHewan, key = { it.id }) { HewanCard(it) }
             }
         }
     }
