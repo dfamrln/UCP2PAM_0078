@@ -18,6 +18,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.ternakku.ui.screen.HewanDetailScreen
+import com.example.ternakku.ui.screen.HewanFormScreen
 import com.example.ternakku.ui.screen.HewanListScreen
 import com.example.ternakku.ui.screen.LoginScreen
 import com.example.ternakku.ui.screen.RegisterScreen
@@ -88,6 +89,9 @@ private fun AppNavHost(session: SessionState, onLogout: () -> Unit) {
                 viewModel = viewModel(factory = ViewModelFactory.factory),
                 infoMessage = pesan,
                 onInfoShown = { entry.savedStateHandle[KEY_PESAN_LIST] = null },
+                onAddClick = {
+                    navController.navigate(Routes.hewanForm()) { launchSingleTop = true }
+                },
                 onHewanClick = { id ->
                     navController.navigate(Routes.hewanDetail(id)) { launchSingleTop = true }
                 },
@@ -98,10 +102,14 @@ private fun AppNavHost(session: SessionState, onLogout: () -> Unit) {
         composable(
             route = Routes.HEWAN_DETAIL,
             arguments = listOf(navArgument(Routes.ARG_HEWAN_ID) { type = NavType.IntType })
-        ) {
+        ) { entry ->
+            val hewanId = entry.arguments?.getInt(Routes.ARG_HEWAN_ID) ?: return@composable
             HewanDetailScreen(
                 viewModel = viewModel(factory = ViewModelFactory.factory),
                 onBack = { navController.popBackStack(Routes.HEWAN_LIST, inclusive = false) },
+                onEditClick = {
+                    navController.navigate(Routes.hewanForm(hewanId)) { launchSingleTop = true }
+                },
                 onDeleted = { message ->
                     // Daftar memuat ulang sendiri saat tampil lagi; pesan ditampilkan di sana.
                     navController.previousBackStackEntry
@@ -109,6 +117,27 @@ private fun AppNavHost(session: SessionState, onLogout: () -> Unit) {
                         ?.set(KEY_PESAN_LIST, message)
                     navController.popBackStack(Routes.HEWAN_LIST, inclusive = false)
                 }
+            )
+        }
+
+        composable(
+            route = Routes.HEWAN_FORM,
+            arguments = listOf(
+                navArgument(Routes.ARG_HEWAN_ID) {
+                    type = NavType.IntType
+                    defaultValue = -1
+                }
+            )
+        ) {
+            // popBackStack dengan nama route aman walaupun terpanggil dua kali.
+            val kembali: () -> Unit = {
+                navController.popBackStack(Routes.HEWAN_FORM, inclusive = true)
+            }
+            // Daftar dan detail memuat ulang sendiri saat tampil lagi.
+            HewanFormScreen(
+                viewModel = viewModel(factory = ViewModelFactory.factory),
+                onBack = kembali,
+                onSaved = kembali
             )
         }
     }

@@ -25,7 +25,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -36,7 +35,6 @@ import com.example.ternakku.ui.viewmodel.HewanFilter
 import com.example.ternakku.ui.viewmodel.HewanListUiState
 import com.example.ternakku.ui.viewmodel.HewanListViewModel
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -44,6 +42,7 @@ fun HewanListScreen(
     viewModel: HewanListViewModel,
     infoMessage: String?,
     onInfoShown: () -> Unit,
+    onAddClick: () -> Unit,
     onHewanClick: (Int) -> Unit,
     onLogout: () -> Unit
 ) {
@@ -51,7 +50,6 @@ fun HewanListScreen(
     // Main.immediate: isi search bar diperbarui seketika sehingga kursor tidak melompat.
     val filter by viewModel.filter.collectAsState(Dispatchers.Main.immediate)
     val snackbarHostState = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
 
     // Dijalankan setiap layar ini dibuka lagi, sehingga data sinkron dengan server.
     LaunchedEffect(Unit) { viewModel.load() }
@@ -75,14 +73,7 @@ fun HewanListScreen(
             )
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = {
-                    // Sementara, sampai layar form dibuat.
-                    scope.launch {
-                        snackbarHostState.showSnackbar("Form tambah hewan belum tersedia")
-                    }
-                }
-            ) {
+            ExtendedFloatingActionButton(onClick = onAddClick) {
                 Text("+ Tambah")
             }
         },

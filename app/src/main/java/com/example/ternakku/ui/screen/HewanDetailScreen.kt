@@ -47,6 +47,7 @@ import com.example.ternakku.ui.viewmodel.HewanDetailViewModel
 fun HewanDetailScreen(
     viewModel: HewanDetailViewModel,
     onBack: () -> Unit,
+    onEditClick: () -> Unit,
     onDeleted: (String) -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -79,7 +80,12 @@ fun HewanDetailScreen(
 
         when (val state = uiState) {
             is HewanDetailUiState.Success ->
-                HewanDetailContent(state, onDeleteClick = { tampilkanKonfirmasi = true }, modifier)
+                HewanDetailContent(
+                    state = state,
+                    onEditClick = onEditClick,
+                    onDeleteClick = { tampilkanKonfirmasi = true },
+                    modifier = modifier
+                )
 
             is HewanDetailUiState.Error ->
                 MessageView(
@@ -123,6 +129,7 @@ fun HewanDetailScreen(
 @Composable
 private fun HewanDetailContent(
     state: HewanDetailUiState.Success,
+    onEditClick: () -> Unit,
     onDeleteClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -149,9 +156,12 @@ private fun HewanDetailContent(
             Text(it, color = MaterialTheme.colorScheme.error)
         }
 
-        // Edit diaktifkan setelah layar form dibuat.
-        OutlinedButton(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) {
-            Text("Edit (belum tersedia)")
+        OutlinedButton(
+            onClick = onEditClick,
+            enabled = !state.isDeleting,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Edit")
         }
         if (state.isDeleting) {
             LoadingButton(text = "Hapus", loading = true, onClick = {})
