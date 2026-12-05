@@ -20,12 +20,11 @@ class AuthService {
       });
 
       if (existingUser) {
-        if (existingUser.email === data.email) {
-          throw new Error('Email sudah digunakan');
-        }
-        if (existingUser.username === data.username) {
-          throw new Error('Username sudah digunakan');
-        }
+        const err = new Error(
+          existingUser.email === data.email ? 'Email sudah digunakan' : 'Username sudah digunakan'
+        );
+        err.statusCode = 409;
+        throw err;
       }
 
       const hashedPassword = await bcrypt.hash(data.password, 10);
@@ -49,11 +48,18 @@ class AuthService {
   }
 
   static async login(email, password) {
+    // Pesan sengaja disamakan agar tidak membocorkan email mana yang terdaftar
+    const invalid = () => {
+      const err = new Error('Email atau password salah');
+      err.statusCode = 401;
+      return err;
+    };
+
     const user = await db.Account.findOne({ where: { email } });
-    if (!user) throw new Error('User tidak ditemukan');
+    if (!user) throw invalid();
 
     const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) throw new Error('Password salah');
+    if (!isMatch) throw invalid();
 
     // Buat Token JWT
     const token = jwt.sign(

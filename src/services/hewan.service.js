@@ -22,7 +22,11 @@ class HewanService {
 
   static async getById(id, transaction = null) {
     const hewan = await db.Hewan.findByPk(id, { transaction });
-    if (!hewan) throw new Error('Hewan tidak ditemukan');
+    if (!hewan) {
+      const err = new Error('Hewan tidak ditemukan');
+      err.statusCode = 404;
+      throw err;
+    }
     return hewan;
   }
 
