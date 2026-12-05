@@ -61,3 +61,17 @@ fun hitungUmur(tanggalLahir: String?, hariIni: Calendar = Calendar.getInstance()
         else -> "$tahun tahun $bulan bulan"
     }
 }
+
+private val zonaUtc: TimeZone = TimeZone.getTimeZone("UTC")
+
+// DatePicker Material 3 bekerja dengan milidetik pada tengah malam UTC.
+
+/** "2024-03-15" menjadi milidetik UTC. null jika kosong atau tidak valid. */
+fun tanggalKeMillis(tanggal: String?): Long? =
+    tanggal?.let { parseTanggal(it, "yyyy-MM-dd", zonaUtc)?.time }
+
+/** Milidetik UTC dari DatePicker menjadi format server "YYYY-MM-DD". */
+fun millisKeTanggal(millis: Long): String =
+    SimpleDateFormat("yyyy-MM-dd", Locale.US)
+        .apply { timeZone = zonaUtc }
+        .format(Date(millis))
