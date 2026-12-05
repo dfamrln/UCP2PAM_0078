@@ -17,6 +17,9 @@ object ViewModelFactory {
         initializer {
             HewanDetailViewModel(createSavedStateHandle(), container().hewanRepository)
         }
+        initializer {
+            HewanFormViewModel(createSavedStateHandle(), container().hewanRepository)
+        }
     }
 
     private fun CreationExtras.container(): AppContainer =
