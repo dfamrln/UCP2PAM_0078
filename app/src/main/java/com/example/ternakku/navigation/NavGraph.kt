@@ -12,9 +12,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.example.ternakku.ui.screen.HewanDetailScreen
 import com.example.ternakku.ui.screen.HewanListScreen
 import com.example.ternakku.ui.screen.LoginScreen
 import com.example.ternakku.ui.screen.RegisterScreen
@@ -23,6 +26,7 @@ import com.example.ternakku.ui.viewmodel.SessionState
 import com.example.ternakku.ui.viewmodel.ViewModelFactory
 
 private const val KEY_PESAN_REGISTER = "pesan_register"
+private const val KEY_PESAN_LIST = "pesan_list"
 
 @Composable
 fun NavGraph() {
@@ -76,10 +80,35 @@ private fun AppNavHost(session: SessionState, onLogout: () -> Unit) {
             )
         }
 
-        composable(Routes.HEWAN_LIST) {
+        composable(Routes.HEWAN_LIST) { entry ->
+            val pesan by entry.savedStateHandle
+                .getStateFlow<String?>(KEY_PESAN_LIST, null)
+                .collectAsState()
             HewanListScreen(
                 viewModel = viewModel(factory = ViewModelFactory.factory),
+                infoMessage = pesan,
+                onInfoShown = { entry.savedStateHandle[KEY_PESAN_LIST] = null },
+                onHewanClick = { id ->
+                    navController.navigate(Routes.hewanDetail(id)) { launchSingleTop = true }
+                },
                 onLogout = onLogout
+            )
+        }
+
+        composable(
+            route = Routes.HEWAN_DETAIL,
+            arguments = listOf(navArgument(Routes.ARG_HEWAN_ID) { type = NavType.IntType })
+        ) {
+            HewanDetailScreen(
+                viewModel = viewModel(factory = ViewModelFactory.factory),
+                onBack = { navController.popBackStack(Routes.HEWAN_LIST, inclusive = false) },
+                onDeleted = { message ->
+                    // Daftar memuat ulang sendiri saat tampil lagi; pesan ditampilkan di sana.
+                    navController.previousBackStackEntry
+                        ?.savedStateHandle
+                        ?.set(KEY_PESAN_LIST, message)
+                    navController.popBackStack(Routes.HEWAN_LIST, inclusive = false)
+                }
             )
         }
     }

@@ -40,7 +40,13 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HewanListScreen(viewModel: HewanListViewModel, onLogout: () -> Unit) {
+fun HewanListScreen(
+    viewModel: HewanListViewModel,
+    infoMessage: String?,
+    onInfoShown: () -> Unit,
+    onHewanClick: (Int) -> Unit,
+    onLogout: () -> Unit
+) {
     val uiState by viewModel.uiState.collectAsState()
     // Main.immediate: isi search bar diperbarui seketika sehingga kursor tidak melompat.
     val filter by viewModel.filter.collectAsState(Dispatchers.Main.immediate)
@@ -49,6 +55,14 @@ fun HewanListScreen(viewModel: HewanListViewModel, onLogout: () -> Unit) {
 
     // Dijalankan setiap layar ini dibuka lagi, sehingga data sinkron dengan server.
     LaunchedEffect(Unit) { viewModel.load() }
+
+    // Pesan dari layar lain, misalnya setelah hewan dihapus.
+    LaunchedEffect(infoMessage) {
+        if (infoMessage != null) {
+            snackbarHostState.showSnackbar(infoMessage)
+            onInfoShown()
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -100,6 +114,7 @@ fun HewanListScreen(viewModel: HewanListViewModel, onLogout: () -> Unit) {
                     onStatusChange = viewModel::onStatusChange,
                     onResetFilter = viewModel::resetFilter,
                     onRefresh = viewModel::load,
+                    onHewanClick = onHewanClick,
                     modifier = modifier
                 )
         }
@@ -114,6 +129,7 @@ private fun HewanListContent(
     onStatusChange: (String?) -> Unit,
     onResetFilter: () -> Unit,
     onRefresh: () -> Unit,
+    onHewanClick: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier) {
@@ -151,7 +167,9 @@ private fun HewanListContent(
                 contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(state.filteredHewan, key = { it.id }) { HewanCard(it) }
+                items(state.filteredHewan, key = { it.id }) { hewan ->
+                    HewanCard(hewan, onClick = { onHewanClick(hewan.id) })
+                }
             }
         }
     }

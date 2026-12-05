@@ -15,8 +15,8 @@ import androidx.compose.ui.unit.dp
 import com.example.ternakku.data.model.Hewan
 
 @Composable
-fun HewanCard(hewan: Hewan, modifier: Modifier = Modifier) {
-    Card(modifier = modifier.fillMaxWidth()) {
+fun HewanCard(hewan: Hewan, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Card(onClick = onClick, modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.padding(16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),

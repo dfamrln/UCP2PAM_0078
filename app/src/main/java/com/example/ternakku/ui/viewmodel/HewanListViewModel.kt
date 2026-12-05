@@ -81,7 +81,8 @@ class HewanListViewModel(private val hewanRepository: HewanRepository) : ViewMod
 
     /** Memuat data dari server. Dipakai untuk muat awal, refresh, dan coba lagi. */
     fun load() {
-        if (loadJob?.isActive == true) return // cegah request ganda
+        // Request lama dibatalkan, agar hasil yang sudah usang (mis. sebelum hapus) tidak dipakai.
+        loadJob?.cancel()
 
         val previous = _dataState.value
         _dataState.value = if (previous is HewanListUiState.Success) {

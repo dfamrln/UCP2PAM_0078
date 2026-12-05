@@ -2,6 +2,7 @@ package com.example.ternakku.ui.viewmodel
 
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -13,6 +14,9 @@ object ViewModelFactory {
     val factory: ViewModelProvider.Factory = viewModelFactory {
         initializer { AuthViewModel(container().authRepository) }
         initializer { HewanListViewModel(container().hewanRepository) }
+        initializer {
+            HewanDetailViewModel(createSavedStateHandle(), container().hewanRepository)
+        }
     }
 
     private fun CreationExtras.container(): AppContainer =
