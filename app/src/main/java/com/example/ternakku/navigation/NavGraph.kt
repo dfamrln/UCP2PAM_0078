@@ -1,13 +1,9 @@
 package com.example.ternakku.navigation
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -19,6 +15,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.ternakku.ui.screen.HewanListScreen
 import com.example.ternakku.ui.screen.LoginScreen
 import com.example.ternakku.ui.screen.RegisterScreen
 import com.example.ternakku.ui.viewmodel.AuthViewModel
@@ -80,15 +77,10 @@ private fun AppNavHost(session: SessionState, onLogout: () -> Unit) {
         }
 
         composable(Routes.HEWAN_LIST) {
-            // Sementara, akan diganti HewanListScreen.
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text("Daftar hewan (belum dibuat)")
-                Button(onClick = onLogout) { Text("Logout") }
-            }
+            HewanListScreen(
+                viewModel = viewModel(factory = ViewModelFactory.factory),
+                onLogout = onLogout
+            )
         }
     }
 

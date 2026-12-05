@@ -12,6 +12,7 @@ import com.example.ternakku.TernakkuApplication
 object ViewModelFactory {
     val factory: ViewModelProvider.Factory = viewModelFactory {
         initializer { AuthViewModel(container().authRepository) }
+        initializer { HewanListViewModel(container().hewanRepository) }
     }
 
     private fun CreationExtras.container(): AppContainer =
