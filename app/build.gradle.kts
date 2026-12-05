@@ -17,6 +17,11 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Alamat backend, harus diakhiri "/". Sync Gradle dan build ulang setelah diganti.
+        // - HP fisik : IP laptop di jaringan Wi-Fi yang sama (nilai di bawah).
+        // - Emulator : "http://10.0.2.2:3000/api/v1/" (10.0.2.2 = localhost laptop).
+        buildConfigField("String", "BASE_URL", "\"http://192.168.100.6:3000/api/v1/\"")
     }
 
     buildTypes {
