@@ -11,7 +11,10 @@ import retrofit2.converter.gson.GsonConverterFactory
 /** Menyusun OkHttp dan Retrofit. */
 object RetrofitClient {
 
-    // Alamat backend (BuildConfig.BASE_URL) diatur di app/build.gradle.kts.
+    // Alamat backend, harus diakhiri "/".
+    // - HP fisik : IP laptop di jaringan Wi-Fi yang sama (nilai di bawah).
+    // - Emulator : "http://10.0.2.2:3000/api/v1/" (10.0.2.2 = localhost laptop).
+    private const val BASE_URL = "http://10.109.222.214:3000/api/v1/"
     private const val TIMEOUT_DETIK = 15L
 
     fun createApiService(authInterceptor: AuthInterceptor): ApiService {
@@ -36,7 +39,7 @@ object RetrofitClient {
         val gson = GsonBuilder().serializeNulls().create()
 
         return Retrofit.Builder()
-            .baseUrl(BuildConfig.BASE_URL)
+            .baseUrl(BASE_URL)
             .client(client)
             .addConverterFactory(GsonConverterFactory.create(gson))
             .build()
