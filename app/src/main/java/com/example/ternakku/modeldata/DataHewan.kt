@@ -40,9 +40,34 @@ object StatusHewan {
     val semua = listOf(TERSEDIA, TERJUAL)
 }
 
+/**
+ * Pilihan jenis hewan ternak, dikelompokkan menurut klasifikasi peternakan.
+ * Yang dikirim ke server tetap nama jenisnya (mis. "Kambing"); kelompok hanya
+ * ditentukan di aplikasi, sehingga backend tidak perlu diubah.
+ */
+object JenisHewan {
+    const val TERNAK_BESAR = "Ternak Besar"
+    const val TERNAK_KECIL = "Ternak Kecil"
+    const val UNGGAS = "Unggas"
+
+    /** Urutan di sini menjadi urutan tampilan di dropdown. */
+    val perKelompok: Map<String, List<String>> = linkedMapOf(
+        TERNAK_BESAR to listOf("Sapi", "Kerbau", "Kuda"),
+        TERNAK_KECIL to listOf("Kambing", "Domba", "Babi"),
+        UNGGAS to listOf("Ayam", "Bebek", "Puyuh")
+    )
+
+    val kelompok: List<String> = perKelompok.keys.toList()
+
+    /** Kelompok dari sebuah jenis, null jika jenisnya tidak ada di daftar (mis. data lama). */
+    fun kelompokDari(jenis: String): String? =
+        perKelompok.entries
+            .firstOrNull { (_, daftar) -> daftar.any { it.equals(jenis.trim(), ignoreCase = true) } }
+            ?.key
+}
+
 // Batas panjang mengikuti validasi backend.
 const val MAKS_NAMA = 100
-const val MAKS_JENIS = 50
 
 /** State form tambah/edit hewan. */
 data class UIStateHewan(
@@ -89,8 +114,13 @@ fun DataHewan.toDetailHewan(): DetailHewan = DetailHewan(
 fun DetailHewan.pesanErrorNama(): String? =
     if (nama.trim().length > MAKS_NAMA) "Nama maksimal $MAKS_NAMA karakter" else null
 
+/** Jenis harus salah satu pilihan dropdown. Data lama di luar daftar harus dipilih ulang. */
 fun DetailHewan.pesanErrorJenis(): String? =
-    if (jenis.trim().length > MAKS_JENIS) "Jenis maksimal $MAKS_JENIS karakter" else null
+    if (jenis.isNotBlank() && JenisHewan.kelompokDari(jenis) == null) {
+        "Pilih jenis hewan dari daftar"
+    } else {
+        null
+    }
 
 fun DetailHewan.pesanErrorHarga(): String? {
     val teks = harga.trim()

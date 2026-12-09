@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.ternakku.R
 import com.example.ternakku.modeldata.DataHewan
+import com.example.ternakku.modeldata.JenisHewan
 import com.example.ternakku.route.DestinasiDetail
 import com.example.ternakku.viewmodel.DetailViewModel
 import com.example.ternakku.viewmodel.PenyediaViewModel
@@ -217,6 +218,9 @@ fun DetailDataHewan(
             }
             BarisDetailData(R.string.nama1, hewan.nama, barisModifier)
             BarisDetailData(R.string.jenis1, hewan.jenis, barisModifier)
+            JenisHewan.kelompokDari(hewan.jenis)?.let {
+                BarisDetailData(R.string.kelompok, it, barisModifier)
+            }
             BarisDetailData(R.string.tanggal_lahir1, formatTanggal(hewan.tanggalLahir), barisModifier)
             hitungUmur(hewan.tanggalLahir)?.let {
                 BarisDetailData(R.string.umur, it, barisModifier)

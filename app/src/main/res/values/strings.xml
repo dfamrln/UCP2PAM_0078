@@ -29,6 +29,7 @@
     <string name="cari">Cari nama atau jenis</string>
     <string name="hapus_pencarian">Hapus</string>
     <string name="semua">Semua</string>
+    <string name="semua_kelompok">Semua jenis</string>
     <string name="tersedia">Tersedia</string>
     <string name="terjual">Terjual</string>
     <string name="deskripsi_no_item">Belum ada data hewan. Tap + untuk menambah data</string>
@@ -38,6 +39,7 @@
     <!-- Form tambah/edit -->
     <string name="nama">Nama Hewan</string>
     <string name="jenis">Jenis Hewan</string>
+    <string name="pilih_jenis">Pilih jenis hewan</string>
     <string name="harga">Harga (Rp)</string>
     <string name="tanggal_lahir">Tanggal Lahir (opsional)</string>
     <string name="status">Status</string>
@@ -52,6 +54,7 @@
     <string name="nama1">Nama</string>
     <string name="jenis1">Jenis</string>
     <string name="tanggal_lahir1">Tanggal Lahir</string>
+    <string name="kelompok">Kelompok</string>
     <string name="umur">Umur</string>
     <string name="harga1">Harga</string>
     <string name="status1">Status</string>

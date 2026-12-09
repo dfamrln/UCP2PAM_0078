@@ -2,6 +2,7 @@ package com.example.ternakku.view
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -58,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.ternakku.R
 import com.example.ternakku.modeldata.DataHewan
+import com.example.ternakku.modeldata.JenisHewan
 import com.example.ternakku.modeldata.StatusHewan
 import com.example.ternakku.route.DestinasiHome
 import com.example.ternakku.viewmodel.HomeViewModel
@@ -117,8 +120,10 @@ fun HomeScreen(
             statusUiHewan = viewModel.listHewan,
             kataKunci = viewModel.kataKunci,
             filterStatus = viewModel.filterStatus,
+            filterKelompok = viewModel.filterKelompok,
             onKataKunciChange = viewModel::updateKataKunci,
             onFilterStatusChange = viewModel::updateFilterStatus,
+            onFilterKelompokChange = viewModel::updateFilterKelompok,
             onResetFilter = viewModel::resetFilter,
             filterHewan = viewModel::filterHewan,
             onHewanClick = navigateToItemDetail,
@@ -158,8 +163,10 @@ fun HomeBody(
     statusUiHewan: StatusUiHewan,
     kataKunci: String,
     filterStatus: String?,
+    filterKelompok: String?,
     onKataKunciChange: (String) -> Unit,
     onFilterStatusChange: (String?) -> Unit,
+    onFilterKelompokChange: (String?) -> Unit,
     onResetFilter: () -> Unit,
     filterHewan: (List<DataHewan>) -> List<DataHewan>,
     onHewanClick: (Int) -> Unit,
@@ -183,8 +190,10 @@ fun HomeBody(
                     FilterHewan(
                         kataKunci = kataKunci,
                         filterStatus = filterStatus,
+                        filterKelompok = filterKelompok,
                         onKataKunciChange = onKataKunciChange,
-                        onFilterStatusChange = onFilterStatusChange
+                        onFilterStatusChange = onFilterStatusChange,
+                        onFilterKelompokChange = onFilterKelompokChange
                     )
                     val hewanTampil = filterHewan(statusUiHewan.hewan)
                     if (hewanTampil.isEmpty()) {
@@ -266,13 +275,15 @@ fun PesanTengah(
     }
 }
 
-/** Search bar dan chip status. Pencarian dilakukan di HomeViewModel (sisi klien). */
+/** Search bar, chip status, dan chip kelompok. Pencarian dilakukan di HomeViewModel (sisi klien). */
 @Composable
 fun FilterHewan(
     kataKunci: String,
     filterStatus: String?,
+    filterKelompok: String?,
     onKataKunciChange: (String) -> Unit,
     onFilterStatusChange: (String?) -> Unit,
+    onFilterKelompokChange: (String?) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val focusManager = LocalFocusManager.current
@@ -282,6 +293,8 @@ fun FilterHewan(
         StatusHewan.TERSEDIA to stringResource(R.string.tersedia),
         StatusHewan.TERJUAL to stringResource(R.string.terjual)
     )
+    val pilihanKelompok = listOf(null to stringResource(R.string.semua_kelompok)) +
+        JenisHewan.kelompok.map { it to it }
 
     Column(
         modifier = modifier.padding(
@@ -311,11 +324,27 @@ fun FilterHewan(
             keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
             modifier = Modifier.fillMaxWidth()
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(dimensionResource(id = R.dimen.padding_small))) {
+        // horizontalScroll: chip bisa digeser jika layar terlalu sempit.
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(dimensionResource(id = R.dimen.padding_small)),
+            modifier = Modifier.horizontalScroll(rememberScrollState())
+        ) {
             pilihan.forEach { (status, label) ->
                 FilterChip(
                     selected = filterStatus == status,
                     onClick = { onFilterStatusChange(status) },
+                    label = { Text(label) }
+                )
+            }
+        }
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(dimensionResource(id = R.dimen.padding_small)),
+            modifier = Modifier.horizontalScroll(rememberScrollState())
+        ) {
+            pilihanKelompok.forEach { (kelompok, label) ->
+                FilterChip(
+                    selected = filterKelompok == kelompok,
+                    onClick = { onFilterKelompokChange(kelompok) },
                     label = { Text(label) }
                 )
             }
@@ -370,16 +399,39 @@ fun ItemHewan(
                 )
                 StatusBadge(status = hewan.status)
             }
-            Text(
-                text = hewan.jenis,
-                style = MaterialTheme.typography.titleMedium
-            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(id = R.dimen.padding_small)),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = hewan.jenis,
+                    style = MaterialTheme.typography.titleMedium
+                )
+                JenisHewan.kelompokDari(hewan.jenis)?.let { KelompokBadge(kelompok = it) }
+            }
             Text(
                 text = formatRupiah(hewan.harga),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary
             )
         }
+    }
+}
+
+/** Label kelompok ternak (Ternak Besar / Ternak Kecil / Unggas). */
+@Composable
+fun KelompokBadge(kelompok: String, modifier: Modifier = Modifier) {
+    Surface(
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        shape = RoundedCornerShape(50),
+        modifier = modifier
+    ) {
+        Text(
+            text = kelompok,
+            style = MaterialTheme.typography.labelSmall,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+        )
     }
 }
 

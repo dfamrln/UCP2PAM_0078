@@ -4,6 +4,7 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,9 +42,11 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.ternakku.R
 import com.example.ternakku.modeldata.DetailHewan
+import com.example.ternakku.modeldata.JenisHewan
 import com.example.ternakku.modeldata.StatusHewan
 import com.example.ternakku.modeldata.UIStateHewan
 import com.example.ternakku.modeldata.pesanErrorHarga
@@ -159,16 +162,11 @@ fun FormInputHewan(
             enabled = enabled,
             singleLine = true
         )
-        OutlinedTextField(
-            value = detailHewan.jenis,
-            onValueChange = { onValueChange(detailHewan.copy(jenis = it)) },
-            label = { Text(stringResource(R.string.jenis)) },
-            isError = detailHewan.pesanErrorJenis() != null,
-            supportingText = detailHewan.pesanErrorJenis()?.let { { Text(it) } },
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-            modifier = Modifier.fillMaxWidth(),
-            enabled = enabled,
-            singleLine = true
+        DropdownJenis(
+            jenis = detailHewan.jenis,
+            onJenisChange = { onValueChange(detailHewan.copy(jenis = it)) },
+            pesanError = detailHewan.pesanErrorJenis(),
+            enabled = enabled
         )
         OutlinedTextField(
             value = detailHewan.harga,
@@ -266,6 +264,61 @@ fun FieldTanggalLahir(
             }
         ) {
             DatePicker(state = pickerState)
+        }
+    }
+}
+
+/** Dropdown jenis hewan; pilihannya dikelompokkan: ternak besar, ternak kecil, unggas. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DropdownJenis(
+    jenis: String,
+    onJenisChange: (String) -> Unit,
+    pesanError: String?,
+    enabled: Boolean,
+    modifier: Modifier = Modifier
+) {
+    var expanded by remember { mutableStateOf(false) }
+
+    ExposedDropdownMenuBox(
+        expanded = expanded,
+        onExpandedChange = { if (enabled) expanded = it },
+        modifier = modifier
+    ) {
+        OutlinedTextField(
+            value = jenis,
+            onValueChange = {},
+            readOnly = true,
+            enabled = enabled,
+            label = { Text(stringResource(R.string.jenis)) },
+            placeholder = { Text(stringResource(R.string.pilih_jenis)) },
+            isError = pesanError != null,
+            supportingText = pesanError?.let { { Text(it) } },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
+            modifier = Modifier
+                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled)
+                .fillMaxWidth()
+        )
+        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            JenisHewan.perKelompok.forEach { (kelompok, daftarJenis) ->
+                // Judul kelompok hanya label, tidak bisa dipilih.
+                Text(
+                    text = kelompok,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 4.dp)
+                )
+                daftarJenis.forEach { pilihan ->
+                    DropdownMenuItem(
+                        text = { Text(pilihan) },
+                        onClick = {
+                            onJenisChange(pilihan)
+                            expanded = false
+                        },
+                        contentPadding = PaddingValues(start = 28.dp, end = 16.dp)
+                    )
+                }
+            }
         }
     }
 }

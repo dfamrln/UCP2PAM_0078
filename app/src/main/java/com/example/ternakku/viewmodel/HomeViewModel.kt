@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.ternakku.modeldata.DataHewan
+import com.example.ternakku.modeldata.JenisHewan
 import com.example.ternakku.repositori.RepositoryHewan
 import com.example.ternakku.repositori.toPesanError
 import kotlinx.coroutines.CancellationException
@@ -30,6 +31,10 @@ class HomeViewModel(private val repositoryHewan: RepositoryHewan) : ViewModel() 
 
     /** null berarti "Semua". */
     var filterStatus: String? by mutableStateOf(null)
+        private set
+
+    /** Ternak Besar / Ternak Kecil / Unggas; null berarti "Semua". */
+    var filterKelompok: String? by mutableStateOf(null)
         private set
 
     private var jobMuat: Job? = null
@@ -62,19 +67,27 @@ class HomeViewModel(private val repositoryHewan: RepositoryHewan) : ViewModel() 
         filterStatus = status
     }
 
+    fun updateFilterKelompok(kelompok: String?) {
+        filterKelompok = kelompok
+    }
+
     fun resetFilter() {
         kataKunci = ""
         filterStatus = null
+        filterKelompok = null
     }
 
-    /** Hewan yang cocok dengan kata kunci (nama/jenis) dan status yang dipilih. */
+    /** Hewan yang cocok dengan kata kunci (nama/jenis/kelompok), status, dan kelompok yang dipilih. */
     fun filterHewan(daftar: List<DataHewan>): List<DataHewan> {
         val kata = kataKunci.trim()
         return daftar.filter { hewan ->
+            val kelompok = JenisHewan.kelompokDari(hewan.jenis)
             val cocokTeks = hewan.nama.contains(kata, ignoreCase = true) ||
-                hewan.jenis.contains(kata, ignoreCase = true)
+                hewan.jenis.contains(kata, ignoreCase = true) ||
+                (kelompok?.contains(kata, ignoreCase = true) == true)
             val cocokStatus = filterStatus == null || hewan.status == filterStatus
-            cocokTeks && cocokStatus
+            val cocokKelompok = filterKelompok == null || kelompok == filterKelompok
+            cocokTeks && cocokStatus && cocokKelompok
         }
     }
 }
